@@ -1,0 +1,8 @@
+# Built by test/run.mjs
+test/index.html
+test/checked.html
+
+.env*
+!.env.example
+node_modules/
+.claude/
