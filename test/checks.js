@@ -63,6 +63,26 @@ const run=async()=>{
   const box=S('task').querySelector('input');box.click();await w();ok('failed tick is reversed',!box.checked);T.failWrites=false;S('newText').value='';
   T.failAsk={code:'rate_limited'};S('question').value='Again?';S('askForm').requestSubmit();await w(100);
   ok('failed question is kept and explained',S('question').value==='Again?'&&S('status').textContent.includes('usage limit')&&!has('answers',a=>a.q==='Again?'));T.failAsk=null;S('question').value='';
+  const status=()=>S('backupStatus').textContent,choose=async t=>{const d=new DataTransfer();d.items.add(new File([t],'b.json'));S('restoreFile').files=d.files;S('restoreFile').dispatchEvent(new Event('change'));do await w(20);while(S('restore').disabled)};
+  const copyOf=()=>JSON.stringify([...T.store].sort((a,b)=>a[0]<b[0]?-1:1).map(([k,v])=>[k,Object.entries(v).sort()]));
+  T.store.set('items/old50',{kind:'task',text:'Saved by version one',due:'',done:false,created:5,updated:5});
+  for(let n=0;n<60;n++)T.store.set('answers/many'+n,{q:'Q'+n,a:'A'+n,who:'chief',created:n+1});
+  S('backup').click();await w(100);const file=T.saved[0],all=JSON.parse(file.data),size=c=>[...T.store.keys()].filter(k=>k.startsWith(c)).length;
+  ok('backup holds everything, past the 50 answers shown',/^chief-of-staff-\d{4}-\d\d-\d\d\.json$/.test(file.filename)&&all.items.length===size('items/')&&all.answers.length===size('answers/')&&size('answers/')>60&&all.advisers[0].name==='Professor');
+  T.decline=true;S('backup').click();await w(100);ok('declined backup says so',status()==='No backup was saved.');T.decline=false;
+
+  const total=T.store.size;T.store.set('items/d',{...T.store.get('items/d'),text:'Newer decision'});T.store.delete('items/c');T.store.delete('answers/many3');T.store.delete('settings/advisers');
+  await choose(file.data);
+  ok('restore adds what is missing',T.store.size===total&&T.store.get('items/c').text==='Projects must be purely software'&&T.store.get('settings/advisers').list[0].name==='Professor'&&status().startsWith('Restored 1 item and 1 answer. Your advisers are back too.'));
+  ok('restore never overwrites newer items',T.store.get('items/d').text==='Newer decision');
+  let before=copyOf();await choose(file.data);ok('restoring twice changes nothing',copyOf()===before);
+  await choose('not json');const one=status();await choose('{"app":"other","version":1,"items":[],"answers":[]}');
+  ok('wrong files are refused',one.includes('Nothing was changed')&&status().includes('Nothing was changed')&&copyOf()===before);
+  await choose(JSON.stringify({app:'chief-of-staff',version:1,advisers:[1],answers:[null],items:[{id:'a/b',kind:'task',text:'bad id'},{id:'..',kind:'task',text:'bad id'},{id:'x1',kind:'constructor',text:'bad type'},{id:'x2',kind:'task'},{id:'good',kind:'task',text:'Good one',due:'soon',extra:1}]}));
+  ok('damaged entries are skipped, good ones kept',status().includes('Restored 1 item and 0 answers')&&status().includes('5 couldn’t be read')&&T.store.get('items/good').due===''&&!('extra' in T.store.get('items/good')));
+
+  const saved=[...T.store];T.store.clear();T.writesLeft=4;await choose(file.data);const part=T.store.size,note=status();T.writesLeft=Infinity;await choose(file.data);
+  ok('interrupted restore can be finished',part===4&&note.includes('Restored 4 so far')&&T.store.size===total);
   ok('no sideways scroll at '+innerWidth+'px',document.documentElement.scrollWidth<=innerWidth);
 };
 run().catch(e=>out.push('FAIL crashed: '+(e.stack||e.message||JSON.stringify(e)))).then(()=>{const p=document.createElement('pre');p.id='results';p.hidden=true;p.textContent=out.join('\n');document.body.append(p)});

@@ -8,6 +8,7 @@
 - **Add task** on the next steps in an answer
 - Editable advisers and a weekly review
 - Browser tests that need no extra packages
+- Backup to a file, and a restore that adds back only what's missing
 
 ### Changed
 - Tasks now come first, with Ask beside them

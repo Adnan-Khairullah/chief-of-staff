@@ -12,6 +12,7 @@ A private page for anyone tired of explaining their situation to Claude in every
 - Turn the next steps in an answer into tasks with one click.
 - Reopen past answers. They save themselves.
 - Copy your brief and matching instructions into a Claude Project.
+- Back up everything to a file, and restore it later.
 
 ## Try it with sample data
 
@@ -32,7 +33,7 @@ The page needs Claude's artifact storage, so opening `index.html` from your disk
 2. Ask it to declare these capabilities:
 
    ```json
-   {"db": {"rules": [{"path": "", "read": "owner", "write": "owner"}]}, "sample": {}}
+   {"db": {"rules": [{"path": "", "read": "owner", "write": "owner"}]}, "sample": {}, "downloads": true}
    ```
 
 3. Open the link while signed in to Claude.
@@ -40,6 +41,12 @@ The page needs Claude's artifact storage, so opening `index.html` from your disk
 Don't leave out the `rules`. Without them, anyone you share the page with could read your saved items.
 
 A good first question, once you've added a few tasks: "What should I work on today?"
+
+## Back up and restore
+
+Open **Back up your workspace** at the bottom of the page and press **Download backup**. You get a JSON file with every item, answer and custom adviser. It isn't encrypted, so don't share it or commit it. `.gitignore` skips files with the default name.
+
+**Restore from a file** adds back whatever is missing. It never changes an item you still have, which means it won't roll back an edit. Things you deleted after the backup will return. If the connection drops partway, choose the same file again and it carries on.
 
 ## How it works
 
@@ -62,5 +69,5 @@ When you ask something, the page writes a brief from your constraints, active ta
 - No reminders, and no access to your calendar or email.
 - Past answers aren't part of the brief. Save what matters as a note or decision.
 - The history lists your latest 50 answers.
-- There's no backup or export yet. Deleting the artifact deletes your data.
+- Backups are manual. Deleting the artifact deletes your data, so download one now and then.
 - Questions count towards your Claude usage.

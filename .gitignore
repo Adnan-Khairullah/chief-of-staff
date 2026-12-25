@@ -5,4 +5,7 @@ test/checked.html
 .env*
 !.env.example
 node_modules/
+
+# Personal backups
+chief-of-staff-*.json
 .claude/
